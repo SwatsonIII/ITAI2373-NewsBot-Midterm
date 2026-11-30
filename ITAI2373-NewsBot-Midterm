@@ -1,0 +1,84 @@
+# Step 1: Install Kaggle API
+!pip install kaggle
+
+# Step 2: Upload your kaggle.json file
+from google.colab import files
+print("Please upload your kaggle.json file:")
+uploaded = files.upload()
+
+# Step 3: Set up API credentials
+!mkdir -p ~/.kaggle
+!cp kaggle.json ~/.kaggle/
+!chmod 600 ~/.kaggle/kaggle.json
+
+print("✅ Kaggle API setup complete!")
+
+# Download BBC News Dataset
+!kaggle competitions download -c learn-ai-bbc
+
+# Unzip the files
+!unzip learn-ai-bbc.zip
+
+# List the files to see what we have
+!ls -la
+
+# Load the dataset
+import pandas as pd
+import os
+
+# Check what files are available
+print("Available files:")
+for file in os.listdir('.'):
+    if file.endswith('.csv'):
+        print(f"  - {file}")
+
+# Load the main dataset (adjust filename as needed)
+# Common filenames: train.csv, bbc-text.csv, or similar
+df = pd.read_csv('BBC News Train.csv')  # Adjust filename based on what you see
+print(f"Dataset shape: {df.shape}")
+print(f"Columns: {df.columns.tolist()}")
+print(f"Categories: {df['Category'].unique()}")  # Updated to use capital 'C'
+
+# Data preparation template
+import pandas as pd
+import numpy as np
+
+# 1. Examine your dataset
+print("Dataset Info:")
+print(f"Shape: {df.shape}")
+print(f"Columns: {df.columns.tolist()}")
+print("\nFirst few rows:")
+print(df.head())
+
+# 2. Identify text and category columns
+# Adjust these column names based on your dataset
+text_column = 'Text'  # Updated to match capitalized column name
+category_column = 'Category'  # Updated to match capitalized column name
+
+# 3. Check for missing values
+print(f"\nMissing values:")
+print(df.isnull().sum())
+
+# 4. Remove rows with missing text or categories
+df_clean = df.dropna(subset=[text_column, category_column])
+
+# 5. Check category distribution
+print(f"\nCategory distribution:")
+print(df_clean[category_column].value_counts())
+
+# 6. Sample if dataset is too large (keep under 2000 for Colab)
+if len(df_clean) > 2000:
+    df_final = df_clean.sample(n=2000, random_state=42)
+    print(f"\nSampled dataset to {len(df_final)} rows")
+else:
+    df_final = df_clean
+
+# 7. Rename columns for consistency
+df_final = df_final.rename(columns={
+    text_column: 'content',
+    category_column: 'category'
+})
+
+# 8. Save prepared dataset
+df_final.to_csv('newsbot_dataset.csv', index=False)
+print("\n✅ Dataset prepared and saved as 'newsbot_dataset.csv'")
